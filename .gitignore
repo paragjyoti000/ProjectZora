@@ -1,0 +1,100 @@
+# Gradle
+.gradle/
+**/build/
+gradle-app.setting
+
+# Android Studio and IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+/.navigation/
+/captures/
+/.cxx/
+**/.cxx/
+.externalNativeBuild/
+**/.externalNativeBuild/
+
+# Local SDK, signing, and machine configuration
+local.properties
+*.jks
+*.keystore
+keystore.properties
+
+# Generated Android and native artifacts
+*.apk
+*.ap_*
+*.aab
+*.dex
+*.class
+*.jar
+*.so
+!gradle/wrapper/gradle-wrapper.jar
+*.aar
+*.map
+*.log
+
+# Native and build caches
+/obj/
+**/obj/
+/libs/
+**/libs/
+**/.cxx/
+**/.externalNativeBuild/
+**/generated/
+**/generated-src/
+**/cmake-build-*/
+
+# Downloaded or extracted third-party dependencies and build output
+# Keep checked-in third-party source/build configuration, but ignore locally
+# generated builds and dependency download caches.
+third_party/*/build/
+third_party/*/.cxx/
+third_party/*/.externalNativeBuild/
+third_party/*/_deps/
+third_party/*/_build/
+third_party/*/deps/
+third_party/*/vendor/
+**/node_modules/
+**/.venv/
+**/venv/
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+
+# Dependency and downloaded package archives
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+*.gz
+*.bz2
+*.xz
+*.part
+*.download
+
+# User-selected AI models and local model resources
+# GGUF and downloaded model assets can be large and may contain private files.
+*.gguf
+*.ggml
+*.bin
+
+# Crash reports and profiling output
+crashlytics-build.properties
+com_crashlytics_export_strings.xml
+*.hprof
+
+# OS and editor metadata
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Temporary and backup files
+*.tmp
+*.temp
+*~
+*.swp
+*.swo
