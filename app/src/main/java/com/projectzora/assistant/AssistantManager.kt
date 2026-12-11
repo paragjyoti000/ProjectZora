@@ -148,7 +148,7 @@ class AssistantManager(
 
         if (appName.isNullOrEmpty()) return response
 
-        val hasLaunch = response.actions.any { it.capability == "launch_app" }
+        val hasLaunch = response.actions.any { it.capability in LAUNCH_CAPABILITIES }
 
         if (!hasLaunch) {
 
@@ -164,7 +164,7 @@ class AssistantManager(
         return response.copy(
             actions = response.actions.map { action ->
 
-                if (action.capability == "launch_app" && action.stringParam("appName").isNullOrBlank())
+                if (action.capability in LAUNCH_CAPABILITIES && action.stringParam("appName").isNullOrBlank())
                     action.copy(parameters = action.parameters + ("appName" to JsonPrimitive(appName)))
                 else action
 
@@ -176,6 +176,8 @@ class AssistantManager(
     private companion object {
 
         val OPEN_APP_REQUEST = Regex("""(?i)^(?:open|launch|start)\s+(?:the\s+)?(.+?)(?:\s+app)?$""")
+
+        val LAUNCH_CAPABILITIES = setOf("launch_app", "open_app", "open", "launch", "start_app")
 
     }
 

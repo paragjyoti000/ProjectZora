@@ -18,7 +18,13 @@ class AppLauncherSkill(
 
     override val capabilities = listOf(
 
-        "launch_app"
+        "launch_app",
+
+        // Small models often invent these names for the same action.
+        "open_app",
+        "open",
+        "launch",
+        "start_app"
 
     )
 
