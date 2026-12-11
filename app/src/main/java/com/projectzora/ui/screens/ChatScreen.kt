@@ -16,21 +16,30 @@ import com.projectzora.ui.viewmodel.ChatViewModel
 fun ChatScreen(
     viewModel: ChatViewModel,
     onMicClicked: () -> Unit,
+    onSubmitText: (String) -> Unit,
     onSettingsClick: () -> Unit
 ) {
+    val messages = viewModel.messages.collectAsState().value
+
+    val isProcessing = viewModel.isProcessing.collectAsState().value
+
     Surface(
         modifier = Modifier.fillMaxSize()
     ) {
         Scaffold(
             topBar = { TopBar(onSettingsClick) },
+
             bottomBar = {
                 BottomBar(
-                    onMicClicked = onMicClicked
+                    isProcessing = isProcessing,
+                    onMicClicked = onMicClicked,
+                    onSubmitText = onSubmitText
                 )
             }
         ) { innerPadding ->
             ChatList(
-                messages = viewModel.messages.collectAsState().value,
+                messages = messages,
+                isProcessing = isProcessing,
                 modifier = Modifier.padding(innerPadding)
             )
         }

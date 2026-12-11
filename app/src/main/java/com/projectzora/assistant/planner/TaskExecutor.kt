@@ -1,6 +1,15 @@
 package com.projectzora.assistant.planner
 
 import com.projectzora.assistant.skills.SkillManager
+import com.projectzora.assistant.skills.SkillResult
+
+data class StepResult(
+
+    val step: TaskStep,
+
+    val result: SkillResult
+
+)
 
 class TaskExecutor(
 
@@ -12,13 +21,15 @@ class TaskExecutor(
 
         plan: TaskPlan
 
-    ) {
+    ): List<StepResult> {
 
-        for (step in plan.steps) {
+        return plan.steps.map { step ->
 
-            skillManager.execute(
+            StepResult(
 
-                step.action
+                step = step,
+
+                result = skillManager.execute(step.action)
 
             )
 

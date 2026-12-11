@@ -8,8 +8,15 @@ interface Skill {
 
     val capabilities: List<String>
 
+    /**
+     * Returns an error message if [action] is malformed and must not be executed, otherwise null.
+     */
+    fun validate(
+        action: BrainAction
+    ): String? = null
+
     suspend fun execute(
         action: BrainAction
-    ): Boolean
+    ): SkillResult
 
 }

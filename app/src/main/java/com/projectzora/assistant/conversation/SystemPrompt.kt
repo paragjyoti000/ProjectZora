@@ -26,18 +26,10 @@ Use this schema:
 
 Valid capabilities:
 
-launch_app
-close_app
-open_settings
-toggle_wifi
-toggle_bluetooth
-set_volume
-get_battery
-get_time
-search_web
-remember
-recall
-none
+launch_app (parameters: {"appName":"..."}, opens an installed app)
+none (no action)
+
+Only use the capabilities listed above. If a request needs anything else, use "none" and say so in the reply.
 """
 
 }

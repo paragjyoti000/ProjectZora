@@ -4,7 +4,9 @@ import com.projectzora.assistant.memory.MemoryManager
 
 class PromptBuilder(
 
-    private val memory: MemoryManager
+    private val memory: MemoryManager,
+
+    private val historyBudgetChars: Int = 1200
 
 ) {
 
@@ -14,18 +16,22 @@ class PromptBuilder(
 
     ): String {
 
-        val history = buildString {
+        // Keep the most recent messages that fit within the budget. The current input is never truncated.
+        val selected = ArrayDeque<String>()
+        var used = 0
 
-            memory.conversationMemory
-                .getMessages()
-                .takeLast(10)
-                .forEach {
+        for (message in memory.conversationMemory.getMessages().asReversed()) {
 
-                    append("${it.role}: ${it.message}\n")
+            val line = "${message.role}: ${message.message}\n"
 
-                }
+            if (used + line.length > historyBudgetChars) break
+
+            selected.addFirst(line)
+            used += line.length
 
         }
+
+        val history = selected.joinToString("")
 
         val lastApp = memory.lastApp() ?: "None"
 

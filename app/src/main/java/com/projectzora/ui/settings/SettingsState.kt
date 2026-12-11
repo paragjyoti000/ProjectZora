@@ -6,9 +6,9 @@ data class SettingsState(
 
     val ai: AISettings = AISettings(),
 
-    val availableModels: List<String> = emptyList(),
+    val isImporting: Boolean = false,
 
-    val isLoading: Boolean = false,
+    val statusMessage: String? = null,
 
     val error: String? = null
 

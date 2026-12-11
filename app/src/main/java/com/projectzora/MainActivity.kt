@@ -3,7 +3,6 @@ package com.projectzora
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -12,20 +11,18 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.projectzora.assistant.AssistantManager
 import com.projectzora.core.sdk.ZoraCore
-import com.projectzora.data.ai.AIResourceManager
 import com.projectzora.ui.screens.ChatScreen
 import com.projectzora.ui.settings.SettingsViewModel
 import com.projectzora.ui.theme.ProjectZoraTheme
 import com.projectzora.ui.viewmodel.ChatViewModel
 import com.projectzora.voice.stt.SpeechRecognizerManager
 import kotlinx.coroutines.launch
-import java.io.File
 import android.os.Build
 import android.os.Environment
 import android.provider.Settings
-import androidx.compose.runtime.remember
 import androidx.core.net.toUri
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -47,18 +44,6 @@ class MainActivity : ComponentActivity() {
 
         ZoraCore.initialize(this)
 
-        ZoraCore.services.memoryManager.remember(
-            "username",
-            "Parag"
-        )
-
-        Log.d(
-            "Memory",
-            ZoraCore.services.memoryManager.recall("username").toString()
-        )
-
-        Log.d("ZORA_MEMORY", ZoraCore.services.memoryManager.debugState())
-
         val services = ZoraCore.services
 
         stt = services.stt
@@ -75,11 +60,8 @@ class MainActivity : ComponentActivity() {
 
                 val navController = rememberNavController()
 
-                val settingsViewModel = remember {
-                    SettingsViewModel(
-                        ZoraCore.services.settingsRepository
-                    )
-                }
+                val settingsViewModel: SettingsViewModel =
+                    viewModel(factory = SettingsViewModel.factory(this))
 
                 val folderPicker =
                     rememberLauncherForActivityResult(
@@ -88,26 +70,19 @@ class MainActivity : ComponentActivity() {
 
                         if (uri != null) {
 
-                            contentResolver.takePersistableUriPermission(
-                                uri,
-                                Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                                        Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                            )
+                            try {
 
-                            val manager = AIResourceManager(this)
+                                contentResolver.takePersistableUriPermission(
+                                    uri,
+                                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                )
 
-                            val modelPath =
-                                manager.importModel(uri)
+                            } catch (e: SecurityException) {
 
-                            settingsViewModel.saveModel(
+                                // Some providers do not allow persisting the grant; the import still works for this session.
+                            }
 
-                                folderUri = uri.toString(),
-
-                                modelPath = modelPath,
-
-                                modelName = File(modelPath).name
-
-                            )
+                            settingsViewModel.importModel(uri)
 
                         }
 
@@ -130,6 +105,12 @@ class MainActivity : ComponentActivity() {
                             onMicClicked = {
 
                                 startConversation()
+
+                            },
+
+                            onSubmitText = { text ->
+
+                                submitUserText(text)
 
                             },
 
@@ -178,18 +159,34 @@ class MainActivity : ComponentActivity() {
 
         stt.startListening { userText ->
 
-            chatViewModel.addUserMessage(userText)
+            submitUserText(userText)
 
-            lifecycleScope.launch {
+        }
 
-                val reply =
-                    assistantManager.processUserMessage(
-                        userText
-                    )
+    }
 
-                chatViewModel.addAssistantMessage(
-                    reply
-                )
+    /** Adds the user's text to the chat and gets Zora's reply. Ignored while a previous request is running. */
+    private fun submitUserText(userText: String) {
+
+        if (userText.isBlank() || !chatViewModel.beginProcessing()) return
+
+        chatViewModel.addUserMessage(userText)
+
+        lifecycleScope.launch {
+
+            try {
+
+                val reply = assistantManager.processUserMessage(userText)
+
+                chatViewModel.addAssistantMessage(reply)
+
+            } catch (e: Exception) {
+
+                chatViewModel.addAssistantMessage("Something went wrong. Please try again.")
+
+            } finally {
+
+                chatViewModel.endProcessing()
 
             }
 

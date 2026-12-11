@@ -6,6 +6,7 @@ import com.projectzora.assistant.memory.LongTermMemory
 import com.projectzora.assistant.memory.MemoryManager
 import com.projectzora.assistant.memory.WorkingMemory
 import com.projectzora.assistant.models.ResponseMode
+import kotlinx.serialization.json.JsonPrimitive
 
 class FakeBrain : Brain {
     override suspend fun think(
@@ -44,10 +45,10 @@ class FakeBrain : Brain {
 
                     BrainAction(
 
-                        capability = "android.app.launch",
+                        capability = "launch_app",
 
                         parameters = mapOf(
-                            "appName" to appName
+                            "appName" to JsonPrimitive(appName)
                         )
 
                     )

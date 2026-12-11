@@ -4,7 +4,6 @@ import android.content.Context
 import com.projectzora.assistant.AssistantManager
 import com.projectzora.assistant.brain.FakeBrain
 import com.projectzora.assistant.brain.GammaBrain
-import com.projectzora.assistant.conversation.ConversationManager
 import com.projectzora.assistant.conversation.PromptBuilder
 import com.projectzora.assistant.memory.ConversationMemory
 import com.projectzora.assistant.memory.LongTermMemory
@@ -37,24 +36,14 @@ class ServiceLocator(
         SettingsRepositoryImpl(context)
     }
 
-    val brain by lazy {
-
-        GammaBrain(
+        brain = GammaBrain(
 
             llm = LlamaEngine(
                 context,
                 settingsRepository
             ),
 
-            promptBuilder = PromptBuilder(
-                MemoryManager(
-                    WorkingMemory(),
-                    ConversationMemory(),
-                    LongTermMemory()
-                )
-            ),
-
-            conversationManager = ConversationManager()
+            promptBuilder = PromptBuilder(memoryManager)
 
         )
 

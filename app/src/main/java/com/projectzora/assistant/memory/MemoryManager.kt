@@ -17,9 +17,6 @@ class MemoryManager(
     ) {
 
         conversationMemory.addUserMessage(text)
-        println("User: $text")
-        println(conversationMemory.getMessages())
-
     }
 
     fun assistantMessage(
@@ -29,9 +26,6 @@ class MemoryManager(
     ) {
 
         conversationMemory.addAssistantMessage(text)
-        println("Assistant: $text")
-        println(conversationMemory.getMessages())
-
     }
 
     fun rememberApp(

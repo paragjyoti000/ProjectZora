@@ -21,6 +21,7 @@ class TTSEngine(
     }
 
     fun speak(text: String) {
+        if (text.isBlank()) return
         tts?.speak(
             text,
             TextToSpeech.QUEUE_FLUSH,

@@ -3,6 +3,7 @@ package com.projectzora.assistant.skills.system
 import android.util.Log
 import com.projectzora.assistant.brain.BrainAction
 import com.projectzora.assistant.skills.Skill
+import com.projectzora.assistant.skills.SkillResult
 
 class EchoPlugin : Skill {
 
@@ -18,7 +19,7 @@ class EchoPlugin : Skill {
 
         action: BrainAction
 
-    ): Boolean {
+    ): SkillResult {
 
         Log.d(
 
@@ -28,7 +29,7 @@ class EchoPlugin : Skill {
 
         )
 
-        return true
+        return SkillResult.Success()
 
     }
 

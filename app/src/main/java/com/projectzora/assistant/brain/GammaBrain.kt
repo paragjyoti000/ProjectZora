@@ -1,6 +1,5 @@
 package com.projectzora.assistant.brain
 
-import com.projectzora.assistant.conversation.ConversationManager
 import com.projectzora.assistant.conversation.PromptBuilder
 import com.projectzora.assistant.models.ResponseMode
 import com.projectzora.core.utils.ZoraLogger
@@ -12,23 +11,21 @@ class GammaBrain(
 
     private val llm: LLMEngine,
 
-    private val promptBuilder: PromptBuilder,
-
-    private val conversationManager: ConversationManager
+    private val promptBuilder: PromptBuilder
 
 ) : Brain {
 
+    private val json = Json { ignoreUnknownKeys = true }
+
+    /**
+     * Errors from the LLM (for example, no model loaded) are propagated to the caller.
+     * Malformed model output is converted into a safe fallback response.
+     */
     override suspend fun think(
 
         request: BrainRequest
 
     ): BrainResponse {
-
-        conversationManager.addUser(
-
-            request.userMessage
-
-        )
 
         val prompt =
 
@@ -48,12 +45,15 @@ class GammaBrain(
 
 
         return try {
-            Json.decodeFromString<BrainResponse>(
+
+            json.decodeFromString<BrainResponse>(
                 cleaned
             )
 
         } catch (e: Exception) {
-            ZoraLogger.e(e.message.toString(), "GemmaBrain.kt")
+
+            // Only the exception type is logged; the raw model output may contain user content.
+            ZoraLogger.e("Brain response was not valid JSON: ${e::class.java.simpleName}", "GammaBrain.kt")
 
             BrainResponse(
 

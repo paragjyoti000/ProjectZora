@@ -13,6 +13,27 @@ class ChatViewModel : ViewModel() {
 
     val messages = _messages.asStateFlow()
 
+    private val _isProcessing = MutableStateFlow(false)
+
+    val isProcessing = _isProcessing.asStateFlow()
+
+    /** Returns false if a request is already in progress; the caller should ignore the new input. */
+    fun beginProcessing(): Boolean {
+
+        if (_isProcessing.value) return false
+
+        _isProcessing.value = true
+
+        return true
+
+    }
+
+    fun endProcessing() {
+
+        _isProcessing.value = false
+
+    }
+
     fun addUserMessage(text: String) {
 
         _messages.value += ChatMessage(
