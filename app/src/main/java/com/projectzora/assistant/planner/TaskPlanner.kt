@@ -8,7 +8,12 @@ class TaskPlanner {
         response: BrainResponse
     ): TaskPlan {
 
-        val steps = response.actions.mapIndexed { index, action ->
+        // "none" is the prompt's placeholder for "no action", so it is not a step to execute.
+        val actions = response.actions.filter {
+            it.capability.isNotBlank() && it.capability != "none"
+        }
+
+        val steps = actions.mapIndexed { index, action ->
 
             TaskStep(
 

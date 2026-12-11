@@ -49,6 +49,17 @@ class ZoraBehaviorTest {
     }
 
     @Test
+    fun planner_dropsNoneActionsSoTheyAreNotReportedAsFailures() {
+        val response = com.projectzora.assistant.brain.BrainResponse(
+            reply = "I can do nothing.",
+            responseMode = com.projectzora.assistant.models.ResponseMode.NORMAL,
+            actions = listOf(BrainAction(capability = "none"))
+        )
+
+        assertTrue(com.projectzora.assistant.planner.TaskPlanner().createPlan(response).steps.isEmpty())
+    }
+
+    @Test
     fun skillManager_doesNotExecuteActionThatFailsValidation() = runBlocking {
         var executed = false
         val skill = object : Skill {
