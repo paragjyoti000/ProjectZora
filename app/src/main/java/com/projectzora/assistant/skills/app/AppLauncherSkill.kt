@@ -47,15 +47,25 @@ class AppLauncherSkill(
 
         ZoraLogger.i("Launch requested for app: $appName")
 
-        val app = AppResolver().resolve(appName)
-            ?: return SkillResult.Failure("I couldn't find an app called $appName.")
+        val candidates = AppResolver().candidates(appName)
 
-        ZoraLogger.i("Resolved app: ${app.appName} (${app.packageName})")
+        if (candidates.isEmpty())
+            return SkillResult.Failure("I couldn't find an app called $appName.")
 
-        return if (AndroidSDK.appManager.launchPackage(app.packageName))
-            SkillResult.Success("Opened ${app.appName}.")
-        else
-            SkillResult.Failure("I couldn't open ${app.appName}.")
+        // Try the best match first; fall through to the next candidate if it has no launch intent.
+        for (app in candidates) {
+
+            if (AndroidSDK.appManager.launchPackage(app.packageName)) {
+
+                ZoraLogger.i("Launched app: ${app.appName} (${app.packageName})")
+
+                return SkillResult.Success("Opened ${app.appName}.")
+
+            }
+
+        }
+
+        return SkillResult.Failure("I couldn't open $appName.")
 
     }
 

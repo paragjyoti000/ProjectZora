@@ -9,6 +9,7 @@ import com.projectzora.assistant.memory.WorkingMemory
 import com.projectzora.assistant.skills.Skill
 import com.projectzora.assistant.skills.SkillManager
 import com.projectzora.assistant.skills.SkillResult
+import com.projectzora.core.sdk.android.resolver.FuzzyMatcher
 import com.projectzora.llm.parser.JsonCleaner
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -57,6 +58,13 @@ class ZoraBehaviorTest {
         )
 
         assertTrue(com.projectzora.assistant.planner.TaskPlanner().createPlan(response).steps.isEmpty())
+    }
+
+    @Test
+    fun fuzzyMatcher_matchesPartialAndSpacingVariants() {
+        assertTrue(FuzzyMatcher.score("YouTube", "YouTube ReVanced") >= 20)
+        assertEquals(100, FuzzyMatcher.score("app store", "AppStore"))
+        assertEquals(0, FuzzyMatcher.score("open", "  "))
     }
 
     @Test
