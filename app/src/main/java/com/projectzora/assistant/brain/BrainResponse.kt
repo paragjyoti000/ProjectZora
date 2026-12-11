@@ -6,9 +6,9 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class BrainResponse(
 
-    val reply: String,
+    val reply: String = "",
 
-    val responseMode: ResponseMode,
+    val responseMode: ResponseMode = ResponseMode.NORMAL,
 
     val actions: List<BrainAction> = emptyList(),
 

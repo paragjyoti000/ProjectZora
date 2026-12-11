@@ -15,7 +15,7 @@ class GammaBrain(
 
 ) : Brain {
 
-    private val json = Json { ignoreUnknownKeys = true }
+    private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
 
     /**
      * Errors from the LLM (for example, no model loaded) are propagated to the caller.
@@ -55,9 +55,13 @@ class GammaBrain(
             // Only the exception type is logged; the raw model output may contain user content.
             ZoraLogger.e("Brain response was not valid JSON: ${e::class.java.simpleName}", "GammaBrain.kt")
 
+            // A small model sometimes answers in plain text. Show that text rather than a generic error.
+            val plain = raw.trim()
+
             BrainResponse(
 
-                reply = "Sorry, I couldn't understand that.",
+                reply = if (plain.isNotEmpty() && !plain.contains('{')) plain
+                    else "Sorry, I couldn't understand that.",
 
                 responseMode = ResponseMode.ERROR_ONLY,
 
