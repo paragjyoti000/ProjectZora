@@ -36,7 +36,9 @@ class ServiceLocator(
         SettingsRepositoryImpl(context)
     }
 
-        brain = GammaBrain(
+    val brain by lazy {
+
+        GammaBrain(
 
             llm = LlamaEngine(
                 context,
