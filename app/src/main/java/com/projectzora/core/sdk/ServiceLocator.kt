@@ -14,6 +14,9 @@ import com.projectzora.assistant.planner.TaskPlanner
 import com.projectzora.assistant.skills.SkillManager
 import com.projectzora.assistant.skills.app.AppLauncherSkill
 import com.projectzora.assistant.skills.app.YouTubeSearchSkill
+import com.projectzora.assistant.skills.device.AccessibilityControlSkill
+import com.projectzora.assistant.skills.device.DeviceActivitySkill
+import com.projectzora.assistant.skills.device.DeviceSettingsSkill
 import com.projectzora.assistant.skills.system.EchoPlugin
 import com.projectzora.assistant.skills.web.WebSearchSkill
 import com.projectzora.data.repository.SettingsRepository
@@ -59,6 +62,9 @@ class ServiceLocator(
                 AppLauncherSkill(context),
                 YouTubeSearchSkill(context),
                 WebSearchSkill(context),
+                DeviceSettingsSkill(context),
+                DeviceActivitySkill(context),
+                AccessibilityControlSkill(context),
                 EchoPlugin()
             )
         )

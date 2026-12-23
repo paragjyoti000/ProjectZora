@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Project-Zora</string>
+    <string name="accessibility_service_label">Zora assistant</string>
+    <string name="accessibility_service_description">Lets Zora scroll, press Back or Home, and tap on-screen text when you ask it to. Zora does not read or store your screen otherwise.</string>
 </resources>

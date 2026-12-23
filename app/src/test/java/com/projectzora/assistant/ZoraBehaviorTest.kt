@@ -102,6 +102,37 @@ class ZoraBehaviorTest {
     }
 
     @Test
+    fun intentParser_readsDeviceCommands() {
+        assertEquals("scroll_screen", IntentParser.parse("please scroll down").single().capability)
+        assertEquals("up", IntentParser.parse("scroll up").single().stringParam("direction"))
+        assertEquals("toggle_bluetooth", IntentParser.parse("can you turn on bluetooth").single().capability)
+        assertEquals("on", IntentParser.parse("turn on bluetooth").single().stringParam("state"))
+        assertEquals("50", IntentParser.parse("set the volume to 50%").single().stringParam("percent"))
+        assertEquals("get_battery", IntentParser.parse("what's my battery level").single().capability)
+        assertEquals("get_time", IntentParser.parse("what's the time now?").single().capability)
+        assertEquals("wifi", IntentParser.parse("open wifi settings").single().stringParam("panel"))
+    }
+
+    @Test
+    fun planner_keepsParameterlessDeviceActionsButDropsBlankSearches() {
+        val response = com.projectzora.assistant.brain.BrainResponse(
+            reply = "ok",
+            responseMode = com.projectzora.assistant.models.ResponseMode.NORMAL,
+            actions = listOf(
+                BrainAction(capability = "go_back"),
+                BrainAction(
+                    capability = "search_youtube",
+                    parameters = mapOf("query" to kotlinx.serialization.json.JsonPrimitive(" "))
+                )
+            )
+        )
+
+        val steps = com.projectzora.assistant.planner.TaskPlanner().createPlan(response).steps
+
+        assertEquals(listOf("go_back"), steps.map { it.action.capability })
+    }
+
+    @Test
     fun skillManager_doesNotExecuteActionThatFailsValidation() = runBlocking {
         var executed = false
         val skill = object : Skill {

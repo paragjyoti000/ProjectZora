@@ -27,6 +27,22 @@ object IntentParser {
     private val webSearchInGoogle = Regex("""(?i)\bsearch\s+(?:for\s+)?(.+?)\s+(?:on|in|with|using)\s+(?:the\s+)?(?:google|web|internet|browser)\b""")
     private val webSearchDirect = Regex("""(?i)\bsearch\s+google\s+(?:for\s+)?(.+?)[.?!]?$""")
 
+    private val scrollScreen = Regex("""(?i)\bscroll\b(?:\s+(up|down))?""")
+    private val goBack = Regex("""(?i)\b(?:go|navigate)\s+back\b|\bpress\s+back\b""")
+    private val goHome = Regex("""(?i)\bgo\s+(?:to\s+)?home\b|\bpress\s+home\b""")
+    private val openNotifications = Regex("""(?i)\b(?:open|show|pull\s+down|check)\s+(?:my\s+|the\s+)?notifications?\b""")
+    private val openQuickSettings = Regex("""(?i)\b(?:open|show|pull\s+down)\s+(?:the\s+)?quick\s+settings?\b""")
+
+    // "open wifi settings" opens a panel; "open settings" opens the main settings page.
+    private val openSettingsPanel = Regex("""(?i)\b(?:open|show|go\s+to)\s+(?:the\s+)?(?:(wi-?fi|bluetooth|display|sound|battery|location|airplane\s+mode)\s+)?settings\b""")
+
+    private val toggleConnection = Regex("""(?i)\b(?:turn|switch)\s+(on|off)\s+(?:the\s+)?(wi-?fi|bluetooth)\b""")
+    private val setVolume = Regex("""(?i)\b(?:set|change|make)\s+(?:the\s+)?(?:media\s+|music\s+)?volume\s+(?:to\s+)?(\d{1,3})\s*%?""")
+    private val batteryQuestion = Regex("""(?i)\bbattery\b""")
+    private val storageQuestion = Regex("""(?i)\b(?:storage|disk\s+space|free\s+space)\b""")
+    private val networkQuestion = Regex("""(?i)\b(?:network|internet|connection|wi-?fi)\s+(?:status|connection|connected)\b|\bam\s+i\s+(?:connected|online)\b""")
+    private val timeQuestion = Regex("""(?i)\bwhat(?:'s|\s+is)?\s+(?:the\s+)?time(?:\s+(?:now|right\s+now))?\s*[?.!]?$|\bcurrent\s+time\b""")
+
     private val openApp = Regex("""(?i)\b(?:open|launch|start|run)\s+(.+?)(?:\s+(?:and|then|please|for)\b.*)?[.?!]?$""")
 
     // A search with one of these as its whole subject has no real query, so only the app is opened.
@@ -51,6 +67,8 @@ object IntentParser {
             if (query != null) return listOf(action("web_search", "query", query))
 
         }
+
+        deviceAction(text)?.let { return it }
 
         // Checked after the searches so "search for open source projects" is not read as "open source".
         openApp.find(text)?.let {
@@ -89,6 +107,55 @@ object IntentParser {
         }
 
     }
+
+    /** Reads device commands (screen, settings, volume and device information). Returns null when none match. */
+    private fun deviceAction(text: String): List<BrainAction>? {
+
+        scrollScreen.find(text)?.let {
+
+            return listOf(action("scroll_screen", "direction", it.groupValues[1].ifEmpty { "down" }))
+
+        }
+
+        if (goBack.containsMatchIn(text)) return listOf(command("go_back"))
+
+        if (goHome.containsMatchIn(text)) return listOf(command("go_home"))
+
+        if (openNotifications.containsMatchIn(text)) return listOf(command("open_notifications"))
+
+        if (openQuickSettings.containsMatchIn(text)) return listOf(command("open_quick_settings"))
+
+        openSettingsPanel.find(text)?.let {
+
+            val panel = it.groupValues[1]
+
+            return listOf(if (panel.isEmpty()) command("open_settings") else action("open_settings", "panel", panel))
+
+        }
+
+        toggleConnection.find(text)?.let {
+
+            val capability = if (it.groupValues[2].lowercase().startsWith("wi")) "toggle_wifi" else "toggle_bluetooth"
+
+            return listOf(action(capability, "state", it.groupValues[1].lowercase()))
+
+        }
+
+        setVolume.find(text)?.let { return listOf(action("set_volume", "percent", it.groupValues[1])) }
+
+        if (batteryQuestion.containsMatchIn(text)) return listOf(command("get_battery"))
+
+        if (storageQuestion.containsMatchIn(text)) return listOf(command("get_storage"))
+
+        if (networkQuestion.containsMatchIn(text)) return listOf(command("get_network"))
+
+        if (timeQuestion.containsMatchIn(text)) return listOf(command("get_time"))
+
+        return null
+
+    }
+
+    private fun command(capability: String) = BrainAction(capability = capability)
 
     private fun youtubeAction(rawQuery: String): List<BrainAction> {
 
