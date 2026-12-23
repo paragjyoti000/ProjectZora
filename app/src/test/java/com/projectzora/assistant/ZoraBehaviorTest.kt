@@ -2,6 +2,7 @@ package com.projectzora.assistant
 
 import com.projectzora.assistant.brain.BrainAction
 import com.projectzora.assistant.conversation.PromptBuilder
+import com.projectzora.assistant.intent.IntentParser
 import com.projectzora.assistant.memory.ConversationMemory
 import com.projectzora.assistant.memory.LongTermMemory
 import com.projectzora.assistant.memory.MemoryManager
@@ -65,6 +66,26 @@ class ZoraBehaviorTest {
         assertTrue(FuzzyMatcher.score("YouTube", "YouTube ReVanced") >= 20)
         assertEquals(100, FuzzyMatcher.score("app store", "AppStore"))
         assertEquals(0, FuzzyMatcher.score("open", "  "))
+    }
+
+    @Test
+    fun intentParser_readsNaturalSentences() {
+        val youtube = IntentParser.parse("can you please open my YouTube and search a channel").single()
+        assertEquals("launch_app", youtube.capability)
+        assertEquals("YouTube", youtube.stringParam("appName"))
+
+        val chrome = IntentParser.parse("can you open my Google Chrome").single()
+        assertEquals("Google Chrome", chrome.stringParam("appName"))
+
+        val search = IntentParser.parse("can you search keyword in Google").single()
+        assertEquals("web_search", search.capability)
+        assertEquals("keyword", search.stringParam("query"))
+
+        val youtubeSearch = IntentParser.parse("open my YouTube and search for Kotlin tutorials").single()
+        assertEquals("search_youtube", youtubeSearch.capability)
+        assertEquals("Kotlin tutorials", youtubeSearch.stringParam("query"))
+
+        assertTrue(IntentParser.parse("who are you").isEmpty())
     }
 
     @Test
