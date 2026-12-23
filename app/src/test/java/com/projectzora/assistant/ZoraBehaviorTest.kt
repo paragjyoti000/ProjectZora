@@ -86,6 +86,19 @@ class ZoraBehaviorTest {
         assertEquals("Kotlin tutorials", youtubeSearch.stringParam("query"))
 
         assertTrue(IntentParser.parse("who are you").isEmpty())
+
+        val naturalYoutube = IntentParser.parse("give me some YouTube C++ tutorials").single()
+        assertEquals("search_youtube", naturalYoutube.capability)
+        assertEquals("C++ tutorials", naturalYoutube.stringParam("query"))
+
+        val playVideo = IntentParser.parse("play Kotlin coroutines on YouTube").single()
+        assertEquals("search_youtube", playVideo.capability)
+        assertEquals("Kotlin coroutines", playVideo.stringParam("query"))
+
+        assertEquals("launch_app", IntentParser.parse("play a video on YouTube").single().capability)
+        assertTrue(IntentParser.answer("what are your capabilities") != null)
+        assertTrue(IntentParser.answer("what's the current news") != null)
+        assertTrue(IntentParser.answer("who are you") == null)
     }
 
     @Test

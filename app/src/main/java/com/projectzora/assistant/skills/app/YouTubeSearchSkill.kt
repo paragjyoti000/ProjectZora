@@ -17,13 +17,17 @@ class YouTubeSearchSkill(
 
     override val id = "youtube_search"
 
-    override val capabilities = listOf("search_youtube", "youtube_search")
+    override val capabilities = listOf("search_youtube", "youtube_search", "play_video", "play_youtube_video")
+
+    // The model may name the search text "query", "video" or "title", so any of these is accepted.
+    private fun queryOf(action: BrainAction): String? =
+        listOf("query", "video", "title").firstNotNullOfOrNull { action.stringParam(it)?.takeIf { value -> value.isNotBlank() } }
 
     override fun validate(
         action: BrainAction
     ): String? {
 
-        return if (action.stringParam("query").isNullOrBlank())
+        return if (queryOf(action) == null)
             "No search query was given."
         else null
 
@@ -33,7 +37,7 @@ class YouTubeSearchSkill(
         action: BrainAction
     ): SkillResult {
 
-        val query = action.stringParam("query")
+        val query = queryOf(action)
             ?: return SkillResult.Failure("No search query was given.")
 
         // Covers the official app and variants such as ReVanced, which use a different package name.

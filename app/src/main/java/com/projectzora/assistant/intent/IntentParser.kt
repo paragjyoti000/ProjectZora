@@ -14,6 +14,16 @@ object IntentParser {
     private val youtubeSearchAfterOpen = Regex("""(?i)\byoutube\b.*?\bsearch\s+(?:for\s+)?(.+?)[.?!]?$""")
     private val youtubeSearchDirect = Regex("""(?i)\bsearch\s+youtube\s+(?:for\s+)?(.+?)[.?!]?$""")
 
+    // "give me some YouTube C++ tutorials", "show YouTube videos about cooking"
+    private val youtubeNaturalAfterYoutube = Regex("""(?i)\b(?:give|show|find|get|play|watch|search|look\s+up)\s+(?:me\s+)?(?:some\s+|a\s+|an\s+)?youtube\s+(?:videos?\s+)?(?:about\s+|of\s+|for\s+)?(.+?)[.?!]?$""")
+
+    // "play C++ tutorials on YouTube", "play a video on YouTube"
+    private val youtubePlayOn = Regex("""(?i)\bplay\s+(?:a\s+|an\s+|some\s+)?(?:videos?\s+(?:about|of|on)\s+)?(.+?)\s+(?:on|in|from)\s+(?:my\s+|the\s+)?youtube\b""")
+
+    private val capabilityQuestion = Regex("""(?i)\bwhat\s+(?:are|can)\s+(?:your|you)\s+(?:capabilities|abilities|features|do)\b|\bwhat\s+can\s+you\s+do\b""")
+
+    private val liveInfoQuestion = Regex("""(?i)\b(?:news|weather)\b""")
+
     private val webSearchInGoogle = Regex("""(?i)\bsearch\s+(?:for\s+)?(.+?)\s+(?:on|in|with|using)\s+(?:the\s+)?(?:google|web|internet|browser)\b""")
     private val webSearchDirect = Regex("""(?i)\bsearch\s+google\s+(?:for\s+)?(.+?)[.?!]?$""")
 
@@ -31,6 +41,8 @@ object IntentParser {
         youtubeSearchInApp.find(text)?.let { return youtubeAction(it.groupValues[1]) }
         youtubeSearchAfterOpen.find(text)?.let { return youtubeAction(it.groupValues[1]) }
         youtubeSearchDirect.find(text)?.let { return youtubeAction(it.groupValues[1]) }
+        youtubeNaturalAfterYoutube.find(text)?.let { return youtubeAction(it.groupValues[1]) }
+        youtubePlayOn.find(text)?.let { return youtubeAction(it.groupValues[1]) }
 
         (webSearchInGoogle.find(text) ?: webSearchDirect.find(text))?.let {
 
@@ -50,6 +62,31 @@ object IntentParser {
         }
 
         return emptyList()
+
+    }
+
+    /**
+     * Answers questions the device can answer without the model, such as what Zora can do.
+     * Returns null when the message is not one of these questions.
+     */
+    fun answer(message: String): String? {
+
+        val text = message.trim()
+
+        return when {
+
+            capabilityQuestion.containsMatchIn(text) ->
+                "I can open apps on this phone, search YouTube (I open the search in the YouTube app) and " +
+                    "search Google (I open the results in the browser). I can also answer simple questions " +
+                    "on the device."
+
+            liveInfoQuestion.containsMatchIn(text) ->
+                "I work offline, so I can't check live news or weather yet. " +
+                    "Ask me to search Google for it and I'll open the results in the browser."
+
+            else -> null
+
+        }
 
     }
 

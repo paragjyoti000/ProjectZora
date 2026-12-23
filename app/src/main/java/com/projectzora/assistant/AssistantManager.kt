@@ -52,13 +52,15 @@ class AssistantManager(
         // even when the on-device model returns no usable action. Other messages go to the Brain.
         val localActions = IntentParser.parse(userMessage)
 
-        val brainResponse = if (localActions.isNotEmpty()) {
+        val localAnswer = if (localActions.isEmpty()) IntentParser.answer(userMessage) else null
 
-            BrainResponse(actions = localActions)
+        val brainResponse = when {
 
-        } else {
+            localActions.isNotEmpty() -> BrainResponse(actions = localActions)
 
-            try {
+            localAnswer != null -> BrainResponse(reply = localAnswer)
+
+            else -> try {
 
                 brain.think(
 
