@@ -37,32 +37,43 @@ class YouTubeSearchSkill(
             ?: return SkillResult.Failure("No search query was given.")
 
         // Covers the official app and variants such as ReVanced, which use a different package name.
-        val youtube = AppResolver().candidates("YouTube").firstOrNull()
-            ?: return SkillResult.Failure("I couldn't find YouTube installed.")
+        // Some matches (for example a label-only component) cannot be launched, so each one is tried in turn.
+        val candidates = AppResolver().candidates("YouTube")
 
-        val searchIntent = Intent(
+        if (candidates.isEmpty())
+            return SkillResult.Failure("I couldn't find YouTube installed.")
 
-            Intent.ACTION_VIEW,
+        for (app in candidates) {
 
-            Uri.parse("https://www.youtube.com/results?search_query=${Uri.encode(query)}")
+            val searchIntent = Intent(
 
-        )
-            .setPackage(youtube.packageName)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                Intent.ACTION_VIEW,
 
-        if (context.packageManager.resolveActivity(searchIntent, 0) != null) {
+                Uri.parse("https://www.youtube.com/results?search_query=${Uri.encode(query)}")
 
-            context.startActivity(searchIntent)
+            )
+                .setPackage(app.packageName)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
-            return SkillResult.Success("Searching ${youtube.appName} for $query.")
+            if (context.packageManager.resolveActivity(searchIntent, 0) != null) {
+
+                context.startActivity(searchIntent)
+
+                return SkillResult.Success("Searching ${app.appName} for $query.")
+
+            }
 
         }
 
-        // The app cannot open a search link, so open it and say so rather than failing silently.
-        return if (AndroidSDK.appManager.launchPackage(youtube.packageName))
-            SkillResult.Success("Opened ${youtube.appName}. I couldn't search for $query inside it.")
-        else
-            SkillResult.Failure("I couldn't open ${youtube.appName}.")
+        // No app can open a search link, so open the first app that launches and say so rather than failing silently.
+        for (app in candidates) {
+
+            if (AndroidSDK.appManager.launchPackage(app.packageName))
+                return SkillResult.Success("Opened ${app.appName}. I couldn't search for $query inside it.")
+
+        }
+
+        return SkillResult.Failure("I couldn't open YouTube.")
 
     }
 
